@@ -71,6 +71,124 @@
         "required": [],
         "additionalProperties": false
       }
+    },
+    {
+      "name": "trial_posts",
+      "description": "Curated posts about one clinical trial, newest first, verbatim and untruncated, with x.com source links, tags and Open Payments states. Optional single conference filter. Paginated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trial": {
+            "type": "string",
+            "description": "Clinical trial name as written, e.g. OptiTROP-Lung06, KEYNOTE-905"
+          },
+          "corpus": {
+            "type": "string",
+            "description": "Optional: one compact conference tag (e.g. esmo26) to restrict to that conference. Never two tags."
+          },
+          "voices": {
+            "type": "string",
+            "enum": [
+              "physicians",
+              "all"
+            ],
+            "description": "physicians (default): physicians and patient advocates only; all: every curated account"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Posts per page (default 10, max 25)"
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "nextCursor from the previous page (default 0)"
+          }
+        },
+        "required": [
+          "trial"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "trial_kols",
+      "description": "Which KOLs posted most about one clinical trial (ranked by curated posts, then impressions), with category, institution, top post link, Open Payments states and a coverage statement.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "trial": {
+            "type": "string",
+            "description": "Clinical trial name as written, e.g. OptiTROP-Lung06, KEYNOTE-905"
+          },
+          "corpus": {
+            "type": "string",
+            "description": "Optional: one compact conference tag (e.g. esmo26) to restrict to that conference. Never two tags."
+          },
+          "voices": {
+            "type": "string",
+            "enum": [
+              "physicians",
+              "all"
+            ],
+            "description": "physicians (default): physicians and patient advocates only; all: every curated account"
+          }
+        },
+        "required": [
+          "trial"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kol_profile",
+      "description": "One KOL's KOL Pulse profile: registry category, institution, country, Open Payments state, and counts of their curated posts by conference and by trial/topic tag.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "description": "X handle without @, e.g. StephenVLiu"
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kol_posts",
+      "description": "One KOL's curated posts, newest first, verbatim and untruncated, optionally filtered to one KOL Pulse tag (a trial such as optitroplung06 or a conference such as esmo26). Paginated.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "handle": {
+            "type": "string",
+            "description": "X handle without @, e.g. StephenVLiu"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Optional single tag"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Posts per page (default 10, max 25)"
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "nextCursor from the previous page (default 0)"
+          }
+        },
+        "required": [
+          "handle"
+        ],
+        "additionalProperties": false
+      }
     }
   ]
 }

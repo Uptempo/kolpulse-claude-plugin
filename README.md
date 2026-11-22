@@ -12,6 +12,10 @@ links, Open Payments context, and an explicit statement of coverage. Not medical
 | `suggest_conferences` | Lists conference corpus tags, optionally for a disease (lung, myeloma, GU…). |
 | `set_corpus` | Validates one conference tag. Stores nothing between calls. |
 | `oe_check` | For one trial at one conference: whole physician quotes with source links, Open Payments states, and coverage. |
+| `trial_posts` | A trial's curated posts, newest first, verbatim, optionally for one conference. Paginated. |
+| `trial_kols` | Which KOLs posted most about a trial, with category, institution, top post and Open Payments state. |
+| `kol_profile` | One KOL's category, institution, Open Payments state, and curated posts by conference and tag. |
+| `kol_posts` | One KOL's curated posts, verbatim, optionally for one trial or conference tag. Paginated. |
 | `digest_delta` | **Temporarily unavailable.** Returns `status: "unavailable"` and reads nothing. Use `oe_check` instead. |
 | Skill `kolpulse-discovery` | Tells Claude how to answer: one conference at a time, verbatim quotes with sources, Open Payments states shown as returned (a missing record is never "$0"), coverage stated plainly, no summaries of results. |
 
@@ -46,6 +50,8 @@ The plugin calls no other network endpoint, runs no local code, and needs no oth
 
 - "Which KOL Pulse conferences cover lung cancer?"
 - "What did oncologists say about OptiTROP-Lung06 at ESMO26? Include source links and Open Payments context."
+- "Which physicians posted most about KEYNOTE-905?"
+- "Show me @StephenVLiu's KOL Pulse profile and his ESMO26 posts."
 - "Compare what KOLs said about DeLLphi-305 at WCLC26 and at ESMO26." (two separate checks, never merged)
 
 ## Data and limits

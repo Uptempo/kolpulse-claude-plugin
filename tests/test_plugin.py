@@ -110,7 +110,8 @@ class Skill(unittest.TestCase):
         _, body = frontmatter(SKILL_TEXT)
         for phrase in ("One conference at a time", "verbatim and in full", "never shorten a quote",
                        "This is **not** $0", "temporarily unavailable", "discovery only",
-                       "No summaries of results", "Never ask them to paste the key"):
+                       "No summaries of results", "Never ask them to paste the key",
+                       "never present as physician opinion", "curated posts only"):
             self.assertIn(phrase, body, phrase)
 
 
@@ -187,7 +188,12 @@ class McpContractMock(unittest.TestCase):
 
     def test_tools_schema(self):
         tools = {t["name"]: t for t in rpc(self.url, _Fake.KEY, "tools/list")["result"]["tools"]}
-        self.assertEqual(set(tools), {"suggest_conferences", "set_corpus", "oe_check", "digest_delta"})
+        self.assertEqual(set(tools), {"suggest_conferences", "set_corpus", "oe_check", "digest_delta",
+                                      "trial_posts", "trial_kols", "kol_profile", "kol_posts"})
+        for n in ("trial_posts", "trial_kols"):
+            self.assertEqual(tools[n]["inputSchema"]["required"], ["trial"])
+        for n in ("kol_profile", "kol_posts"):
+            self.assertEqual(tools[n]["inputSchema"]["required"], ["handle"])
         self.assertEqual(set(tools["oe_check"]["inputSchema"]["required"]), {"trial", "corpus"})
         for t in tools.values():
             self.assertEqual(t["inputSchema"]["type"], "object")

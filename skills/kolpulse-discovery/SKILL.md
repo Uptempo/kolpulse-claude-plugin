@@ -1,11 +1,15 @@
 ---
 name: kolpulse-discovery
-description: Use when the user asks about KOL Pulse or kolpulse.com conference intelligence - what oncologists said about a named clinical trial at a specific conference (for example "what did KOLs say about OptiTROP-Lung06 at ESMO26"), which conference corpora exist for a disease, or the Open Payments context of those physicians. Do not use for general web search, ClinicalTrials.gov lookups, or medical advice.
+description: Use when the user asks about KOL Pulse or kolpulse.com conference intelligence - what oncologists said about a named clinical trial at a specific conference (for example "what did KOLs say about OptiTROP-Lung06 at ESMO26"), which KOLs posted most about a trial, one KOL's profile and curated posts, which conference corpora exist for a disease, or the Open Payments context of those physicians. Do not use for general web search, ClinicalTrials.gov lookups, or medical advice.
 allowed-tools:
   - mcp__plugin_kolpulse_kolpulse-discovery__suggest_conferences
   - mcp__plugin_kolpulse_kolpulse-discovery__set_corpus
   - mcp__plugin_kolpulse_kolpulse-discovery__oe_check
   - mcp__plugin_kolpulse_kolpulse-discovery__digest_delta
+  - mcp__plugin_kolpulse_kolpulse-discovery__trial_posts
+  - mcp__plugin_kolpulse_kolpulse-discovery__trial_kols
+  - mcp__plugin_kolpulse_kolpulse-discovery__kol_profile
+  - mcp__plugin_kolpulse_kolpulse-discovery__kol_posts
 ---
 
 # KOL Pulse Discovery
@@ -20,7 +24,17 @@ reads that public content through the `kolpulse-discovery` MCP server. It is not
 | Which conference corpora exist (optionally for a disease such as lung, myeloma, GU) | `suggest_conferences` |
 | Check that one conference tag is valid | `set_corpus` (validates only; it stores nothing between calls) |
 | What physicians said about one trial at one conference | `oe_check(trial, corpus)` |
+| Browse a trial's posts, newest first (optionally one conference) | `trial_posts(trial, corpus?, voices?, limit?, cursor?)` |
+| Which KOLs posted most about a trial | `trial_kols(trial, corpus?, voices?)` |
+| One KOL's profile: category, institution, Open Payments, posts by conference and tag | `kol_profile(handle)` |
+| One KOL's curated posts, optionally for one tag (a trial or a conference) | `kol_posts(handle, tag?, limit?, cursor?)` |
 | "What's new" across a whole conference | `digest_delta` is **temporarily unavailable** (see below) |
+
+`oe_check` is the curated pack (podium slides plus the best quote per physician). `trial_posts` is the full stream of
+posts; page through it with `nextCursor`. Both default to physician and patient-advocate voices; `voices: "all"` adds
+media, institutions and other curated accounts, which you must label as such and never present as physician opinion.
+Without `corpus`, `trial_posts` / `trial_kols` span all conferences: say so, and use each post's `tags` to name its
+conference.
 
 Pass the trial by its name as physicians write it (for example `OptiTROP-Lung06`, `KEYNOTE-905`, `DeLLphi-305`); the
 server normalizes it to the KOL Pulse trial tag.
@@ -45,8 +59,9 @@ care about. If they do not know which trials, call `suggest_conferences` and ask
    - `no_cms_record`: no CMS Open Payments record (for example a non-US physician). This is **not** $0.
    - `unavailable`: the CMS lookup failed; say so and suggest retrying later.
    Never turn a missing or unavailable state into "$0", and never imply wrongdoing from a payment.
-4. **Coverage.** Report `coverage` and `postsExamined` / `postsInCorpus`. If coverage is not complete, say plainly that
+4. **Coverage.** Report `coverage` and `postsExamined` / `postsInCorpus` (or `matchingPosts`). If coverage is not complete, say plainly that
    the quotes come from a sample (the newest posts examined), not from every matching post.
+   KOL rankings and profile counts are KOL Pulse curated posts only, not everything a physician posted on X.
 5. **Slide text.** OCR captions are machine-read slide text for discovery only. Never treat them as ground truth; point
    the user to the source post.
 6. **No summaries of results.** Do not summarize, characterize or paraphrase trial results (efficacy, safety,
