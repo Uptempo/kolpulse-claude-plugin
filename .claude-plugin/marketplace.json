@@ -1,0 +1,17 @@
+{
+  "name": "kolpulse-local",
+  "owner": {
+    "name": "Uptempo",
+    "url": "https://github.com/Uptempo"
+  },
+  "metadata": {
+    "description": "Local test marketplace for the KOL Pulse Claude plugin. Not published."
+  },
+  "plugins": [
+    {
+      "name": "kolpulse",
+      "source": "./",
+      "description": "KOL Pulse conference intelligence: verbatim oncologist quotes by trial and conference, with Open Payments context."
+    }
+  ]
+}

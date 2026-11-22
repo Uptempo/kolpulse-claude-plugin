@@ -1,0 +1,27 @@
+{
+  "name": "kolpulse",
+  "version": "0.1.0",
+  "description": "KOL Pulse (kolpulse.com) for Claude: what oncologists said about a named clinical trial at a specific conference, as whole verbatim quotes with x.com source links, Open Payments context, and an explicit coverage statement.",
+  "author": {
+    "name": "Uptempo",
+    "url": "https://github.com/Uptempo"
+  },
+  "homepage": "https://kolpulse.com",
+  "privacyPolicyUrl": "https://kolpulse.com/privacy",
+  "license": "MIT",
+  "keywords": [
+    "kolpulse",
+    "kol pulse",
+    "kolpulse.com",
+    "kolpulse mcp"
+  ],
+  "userConfig": {
+    "discovery_key": {
+      "type": "string",
+      "title": "KOL Pulse Discovery key",
+      "description": "Your KOL Pulse Discovery API key, issued by KOL Pulse. Stored in Claude Code's secure credential store; never paste it into chat.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

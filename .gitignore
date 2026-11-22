@@ -1,0 +1,6 @@
+# Never commit a key. Claude Code keeps the Discovery key in its secure credential store (plugin userConfig, sensitive).
+.env
+.env.*
+*.key
+*.pem
+.DS_Store
