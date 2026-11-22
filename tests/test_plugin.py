@@ -81,6 +81,48 @@ class Manifest(unittest.TestCase):
         self.assertEqual(entry["source"], "./")
 
 
+def _ver(v: str) -> tuple:
+    return tuple(int(x) for x in v.lstrip("v").split("."))
+
+
+# Files that do not change what an installed plugin does. Everything else ships to users and needs a version bump.
+NON_SHIPPED = ("tests/", "CHANGELOG.md", "README.md", ".gitignore")
+
+
+@unittest.skipUnless(shutil.which("git") and (ROOT / ".git").exists(), "not a git checkout")
+class Versioning(unittest.TestCase):
+    """Claude Code only updates installed copies when plugin.json's version changes (code.claude.com/docs/en/plugins/
+    loading#versions-and-updates). These checks make a forgotten bump fail the tests instead of silently stranding
+    users on an old copy."""
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout
+
+    def test_version_only_in_plugin_json(self):
+        # Docs: set it in plugin.json OR the marketplace entry, never both (plugin.json silently wins).
+        for entry in MARKET["plugins"]:
+            self.assertNotIn("version", entry)
+
+    def test_changelog_has_current_version(self):
+        text = (ROOT / "CHANGELOG.md").read_text()
+        self.assertRegex(text, rf"(?m)^## \[{re.escape(PLUGIN['version'])}\]", "add a CHANGELOG.md entry for this version")
+
+    def test_shipped_changes_need_a_version_bump(self):
+        tags = [t for t in self.git("tag", "-l", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
+        if not tags:
+            self.skipTest("no release tags yet")
+        latest = max(tags, key=_ver)
+        current = PLUGIN["version"]
+        self.assertGreaterEqual(_ver(current), _ver(latest), f"plugin.json {current} is older than tag {latest}")
+        if _ver(current) > _ver(latest):
+            return  # next release in progress; CHANGELOG entry is checked separately
+        changed = set(self.git("diff", "--name-only", latest).split())
+        changed |= set(self.git("ls-files", "--others", "--exclude-standard").split())
+        shipped = sorted(f for f in changed if not f.startswith(NON_SHIPPED))
+        self.assertEqual(shipped, [], f"these files changed since {latest} but plugin.json is still {current}: "
+                                      f"bump version in .claude-plugin/plugin.json and add a CHANGELOG.md entry")
+
+
 class McpConfig(unittest.TestCase):
     def test_single_remote_server(self):
         self.assertEqual(list(MCP["mcpServers"]), [SERVER])

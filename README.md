@@ -39,6 +39,22 @@ KOL Pulse, and edit its options.
 
 Until a key is set, the `kolpulse-discovery` MCP server shows as failing in `/mcp`.
 
+## Updates
+
+Claude Code does not auto-update plugins from third-party marketplaces unless you turn it on:
+
+- **Turn on auto-update (recommended):** run `/plugin`, open **Marketplaces**, select **kolpulse**, and enable
+  auto-update. Claude Code then checks after your first message in a session and applies updates with
+  `/reload-plugins` or on the next start.
+- **Or update by hand:**
+
+  ```bash
+  claude plugin marketplace update kolpulse
+  claude plugin update kolpulse@kolpulse
+  ```
+
+Each release bumps the version in `.claude-plugin/plugin.json`; see [CHANGELOG.md](CHANGELOG.md).
+
 ## Network endpoint and credentials
 
 The plugin's MCP server calls one endpoint, the KOL Pulse Discovery API:

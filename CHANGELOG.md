@@ -1,0 +1,24 @@
+# Changelog
+
+Installed copies of this plugin update only when the `version` in `.claude-plugin/plugin.json` changes. Every release
+bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
+without a bump.
+
+## [0.2.0] - 2026-11-22
+
+### Added
+- Four tools on the KOL Pulse Discovery server (requires a Claude plugin key): `trial_posts`, `trial_kols`,
+  `kol_profile`, `kol_posts`.
+- Plugin icon (modernized KOL Pulse AI avatar).
+- Marketplace `kolpulse`, installable from `Uptempo/kolpulse-claude-plugin`.
+- Update instructions in the README, and tests that block an unbumped release.
+
+### Changed
+- Skill: a `no_cms_record` Open Payments state is never described as "non-US"; `matchingPosts` is described as all
+  curated posts, not only physicians' posts.
+
+## [0.1.0] - 2026-11-21
+
+### Added
+- First release: the `kolpulse-discovery` remote MCP server (`suggest_conferences`, `set_corpus`, `oe_check`,
+  `digest_delta`), the `kolpulse-discovery` skill, and a sensitive `discovery_key` setting.
