@@ -29,8 +29,8 @@ links, Open Payments context, and an explicit statement of coverage. Not medical
 ## Install
 
 ```bash
-claude plugin marketplace add <path-or-repo-of-this-plugin>
-claude plugin install kolpulse@kolpulse-local
+claude plugin marketplace add Uptempo/kolpulse-claude-plugin
+claude plugin install kolpulse@kolpulse
 ```
 
 Claude Code asks for the **KOL Pulse Discovery key** when the plugin is enabled. The option is marked sensitive, so the
