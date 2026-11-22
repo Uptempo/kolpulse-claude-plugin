@@ -1,6 +1,6 @@
 {
   "name": "kolpulse",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "KOL Pulse (kolpulse.com) for Claude: what oncologists said about a clinical trial at a conference, which KOLs drive the discussion, and KOL profiles, as whole verbatim quotes with x.com source links, Open Payments context, and explicit coverage.",
   "author": {
     "name": "Uptempo",

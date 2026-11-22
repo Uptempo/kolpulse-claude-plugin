@@ -4,6 +4,14 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.2.1] - 2026-11-22
+
+### Changed
+- Skill: without a KOL Pulse key (403, "Forbidden", or the server not connected), Claude says a key is needed, points
+  to `/plugin` and https://kolpulse.com, and links the free public pages (`/trials`, `/kol-pulse-conferences`,
+  `/kols`) instead of answering from memory. It never builds page addresses itself.
+- README: "Without a key" section.
+
 ## [0.2.0] - 2026-11-22
 
 ### Added

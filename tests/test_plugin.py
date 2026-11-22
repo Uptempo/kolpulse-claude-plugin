@@ -152,9 +152,26 @@ class Skill(unittest.TestCase):
         _, body = frontmatter(SKILL_TEXT)
         for phrase in ("One conference at a time", "verbatim and in full", "never shorten a quote",
                        "This is **not** $0", "temporarily unavailable", "discovery only",
-                       "No summaries of results", "Never ask them to paste the key",
-                       "never present as physician opinion", "curated posts only"):
+                       "No summaries of results", "Never ask the user to paste a key",
+                       "never present as physician opinion", "curated posts only",
+                       "## Without a key", "Do not build a trial, conference or KOL page address yourself"):
             self.assertIn(phrase, body, phrase)
+
+
+class NoKeyLinks(unittest.TestCase):
+    """The no-key fallback may only cite these public pages; each must be live (checked when online)."""
+    PAGES = ["https://kolpulse.com/trials", "https://kolpulse.com/kol-pulse-conferences", "https://kolpulse.com/kols"]
+
+    def test_only_known_pages_in_skill(self):
+        urls = set(re.findall(r"https://kolpulse\.com/[a-z0-9/-]*", SKILL_TEXT))
+        self.assertEqual(urls - set(self.PAGES), set())
+        self.assertEqual(set(self.PAGES) - urls, set())
+
+    @unittest.skipUnless(os.environ.get("KOLPULSE_LIVE") == "1", "set KOLPULSE_LIVE=1 to check pages are live")
+    def test_pages_live(self):
+        for u in self.PAGES:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "kolpulse-plugin-test"}), timeout=30) as r:
+                self.assertEqual(r.status, 200, u)
 
 
 class Secrets(unittest.TestCase):

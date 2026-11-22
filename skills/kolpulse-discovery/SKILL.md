@@ -71,5 +71,22 @@ care about. If they do not know which trials, call `suggest_conferences` and ask
    carry the results.
 7. **No gap-filling.** If a call fails or returns no posts, say so. Do not fill gaps from memory, web search or other
    sources, and never state a statistic the tool did not return.
-8. **Key errors.** If the server reports `discovery_key_required` or HTTP 403, the Discovery key is missing or wrong.
-   Tell the user to set it with `/plugin` (KOL Pulse plugin options). Never ask them to paste the key into chat.
+8. **Key errors.** If the server reports `discovery_key_required`, HTTP 403 or "Forbidden", or the
+   `kolpulse-discovery` server is missing or failed, follow "Without a key" below. Never ask the user to paste a key
+   into chat.
+
+## Without a key
+
+The tools need a KOL Pulse key. When they are unavailable, do not answer the question from memory or web search, and
+do not invent quotes, statistics, rankings or page addresses. Instead:
+
+1. Say in one line that live KOL Pulse data needs a KOL Pulse key, and that they can add one with `/plugin` (KOL Pulse
+   plugin options). Keys are available from KOL Pulse at https://kolpulse.com.
+2. Point them to the free public pages that fit the question. Use only these exact addresses:
+   - Trial questions: https://kolpulse.com/trials (search the KOL Pulse trial profiles)
+   - Conference questions: https://kolpulse.com/kol-pulse-conferences (conference intelligence pages)
+   - KOL or ranking questions: https://kolpulse.com/kols (KOL rankings and profiles)
+3. Do not build a trial, conference or KOL page address yourself. Page slugs vary, and a guessed link may not exist.
+   Link the index page and say the specific page can be found there.
+4. Do not summarise what those pages say unless you have actually read the page in this conversation. If you did,
+   quote it verbatim and link it, and say it is the public page, not a live tool result.

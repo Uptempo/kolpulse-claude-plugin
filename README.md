@@ -39,6 +39,12 @@ KOL Pulse, and edit its options.
 
 Until a key is set, the `kolpulse-discovery` MCP server shows as failing in `/mcp`.
 
+## Without a key
+
+The plugin installs without a key, but the MCP server returns no data until one is set. Claude then says a key is
+needed and points to the free public KOL Pulse pages instead (https://kolpulse.com/trials,
+https://kolpulse.com/kol-pulse-conferences, https://kolpulse.com/kols). It never answers from memory.
+
 ## Updates
 
 Claude Code does not auto-update plugins from third-party marketplaces unless you turn it on:
