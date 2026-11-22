@@ -22,7 +22,9 @@ links, Open Payments context, and an explicit statement of coverage. Not medical
 ## Requirements
 
 - Claude Code (or Claude Desktop with plugin support).
-- A KOL Pulse Discovery key, issued by KOL Pulse. Never share it or paste it into chat, a config file or an issue.
+- A KOL Pulse Discovery key for the Claude plugin, issued by KOL Pulse. The four trial and KOL tools (`trial_posts`,
+  `trial_kols`, `kol_profile`, `kol_posts`) appear only with a Claude plugin key; other Discovery keys see the first four
+  tools. Never share a key or paste it into chat, a config file or an issue.
 
 ## Install
 
