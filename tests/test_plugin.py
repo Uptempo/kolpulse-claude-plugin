@@ -228,6 +228,26 @@ class Live(unittest.TestCase):
             self.assertIn(q.get("opStatus"), {"ok", "none_reported_2025", "no_cms_record", "unavailable"})
         self.assertIn("coverage", pack)
 
+    def test_live_trial_kols_and_posts(self):
+        k = self.call("trial_kols", {"trial": "KEYNOTE-905"})
+        self.assertTrue(k["kols"])
+        self.assertIn("coverage", k)
+        for row in k["kols"]:
+            self.assertIn(row["opStatus"], {"ok", "none_reported_2025", "no_cms_record", "unavailable"})
+        p = self.call("trial_posts", {"trial": "OptiTROP-Lung06", "corpus": "esmo26", "limit": 3})
+        self.assertEqual(len(p["posts"]), 3)
+        for post in p["posts"]:
+            self.assertRegex(post["sourceTweet"], r"^https://x\.com/")
+            self.assertIn("esmo26", post["tags"])
+
+    def test_live_kol_profile_and_posts(self):
+        prof = self.call("kol_profile", {"handle": "StephenVLiu"})
+        self.assertTrue(prof["inRegistry"])
+        self.assertGreater(prof["curatedPosts"], 0)
+        self.assertNotIn("email", json.dumps(prof))
+        posts = self.call("kol_posts", {"handle": "StephenVLiu", "tag": "esmo26", "limit": 2})
+        self.assertTrue(all("esmo26" in x["tags"] for x in posts["posts"]))
+
     def test_live_digest_unavailable(self):
         self.assertEqual(self.call("digest_delta", {"corpus": "esmo26"}).get("status"), "unavailable")
 
