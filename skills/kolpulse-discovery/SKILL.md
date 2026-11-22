@@ -56,10 +56,12 @@ care about. If they do not know which trials, call `suggest_conferences` and ask
 3. **Open Payments states.** Show each quote's `opChip` / `opStatus` as returned, with the `opUrl` link when present:
    - `ok`: the label carries the 2025 General payments total.
    - `none_reported_2025`: no 2025 General payments were reported to CMS.
-   - `no_cms_record`: no CMS Open Payments record (for example a non-US physician). This is **not** $0.
+   - `no_cms_record`: no CMS Open Payments record. This is **not** $0. Do not say why (for example "non-US") unless
+     the tool or the profile says so; the record may simply be unmatched.
    - `unavailable`: the CMS lookup failed; say so and suggest retrying later.
    Never turn a missing or unavailable state into "$0", and never imply wrongdoing from a payment.
-4. **Coverage.** Report `coverage` and `postsExamined` / `postsInCorpus` (or `matchingPosts`). If coverage is not complete, say plainly that
+4. **Coverage.** Report `coverage` and `postsExamined` / `postsInCorpus` (or `matchingPosts`). `matchingPosts` counts
+   every curated post on the trial, not only physicians' posts; describe it that way. If coverage is not complete, say plainly that
    the quotes come from a sample (the newest posts examined), not from every matching post.
    KOL rankings and profile counts are KOL Pulse curated posts only, not everything a physician posted on X.
 5. **Slide text.** OCR captions are machine-read slide text for discovery only. Never treat them as ground truth; point
