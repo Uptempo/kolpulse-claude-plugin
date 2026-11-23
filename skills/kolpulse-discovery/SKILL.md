@@ -41,6 +41,15 @@ conference.
 Pass the trial by its name as physicians write it (for example `OptiTROP-Lung06`, `KEYNOTE-905`, `DeLLphi-305`); the
 server normalizes it to the KOL Pulse trial tag.
 
+## Which trials were at a conference
+
+There is no tool that lists a conference's trials. Do not read a whole conference page to find them (they are very
+long). Instead, use the "Trials featured on each conference page" table in [public-index.md](public-index.md): find
+the conference tag (for example `asco26`, `wclc26`, `esmo26`), list its featured trials with their KOL Pulse page
+links, and say this is what the public conference page features, not every trial discussed. Then offer `oe_check` for
+the trials the user cares about, using that conference tag. If the tool rejects a conference tag, call
+`suggest_conferences` and use one it lists.
+
 ## digest_delta is temporarily unavailable
 
 `digest_delta` currently always returns `status: "unavailable"` and reads nothing. Do not present that as "nothing new".

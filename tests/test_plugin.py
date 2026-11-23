@@ -172,6 +172,8 @@ class NoKeyLinks(unittest.TestCase):
         trials = re.findall(r"https://kolpulse\.com/kol-pulse-trial-profile-[a-z0-9-]+", idx)
         self.assertGreaterEqual(len(set(trials)), 200, "trial section looks truncated; rebuild the index")
         self.assertIn("NCT03924895", idx)   # KEYNOTE-905 / EV-303 sanity row
+        self.assertIn("## Trials featured on each conference page", idx)
+        self.assertRegex(idx, r"(?m)^\| asco26 \| .* \| \d+ \| ")   # ASCO 2026 row present
         # Every NCT the skill may cite comes from this file, so each must be well formed.
         for cell in re.findall(r"\| (NCT\S+) \|", idx):   # data cells only (the header is just "NCT")
             self.assertRegex(cell, r"^NCT\d{8}$")

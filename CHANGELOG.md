@@ -4,6 +4,14 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.2.4] - 2026-11-23
+
+### Added
+- Public index: "Trials featured on each conference page" (25 conferences, e.g. 41 trials on the ASCO 2026 page),
+  built from the trial profile links on each public conference page.
+- Skill: to list a conference's trials, use that table instead of reading a whole conference page (some exceed
+  700,000 characters), then offer `oe_check` per trial.
+
 ## [0.2.3] - 2026-11-23
 
 ### Changed

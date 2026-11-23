@@ -139,6 +139,26 @@ def build() -> str:
             out.extend(f"| {cell(title_of(fetched[p][1]) or p)} | {BASE}/{p} |" for p in rows)
 
     section("Conference intelligence pages", conferences)
+
+    # Conference -> trials featured on that conference's public page (trial profile links on the page itself).
+    name_of = {c["slug"]: c["name"] for c in cards if c["slug"] in live}
+    conf_rows = []
+    for p in conferences:
+        if p not in live:
+            continue
+        tag = re.sub(r"^kol-pulse-|-conference$", "", p)
+        linked = sorted(set(re.findall(r"kol-pulse-trial-profile-[a-z0-9-]+", fetched[p][1])) & set(name_of),
+                        key=lambda s: name_of[s].lower())
+        if linked:
+            conf_rows.append(f"| {tag} | {cell(title_of(fetched[p][1]) or p)} | {len(linked)} | "
+                             + "; ".join(name_of[s] for s in linked) + " |")
+    if conf_rows:
+        out.extend(["", "## Trials featured on each conference page", "",
+                    "Trials whose KOL Pulse profile is linked from that conference's public page. Look up each trial's "
+                    "page address and NCT number in the trial table above. This is what the public page features, not "
+                    "every trial discussed at the meeting.", "",
+                    "| Conference tag | Conference page | Trials | Trials featured |", "|---|---|---|---|"])
+        out.extend(conf_rows)
     section("Influencer, attendee and physician networks", networks)
     section("Slide libraries", slides)
     section("KOL rankings and matrices", rankings)
