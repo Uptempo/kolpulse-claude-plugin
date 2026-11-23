@@ -4,6 +4,15 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.2.3] - 2026-11-23
+
+### Changed
+- Skill: every answer that uses KOL Pulse content ends with a plain line that it is physicians' commentary on X,
+  curated by KOL Pulse, not complete trial evidence or clinical guidance (Doximity 2026 report: overreliance and
+  missing clinical context are top physician concerns).
+- Skill: each trial discussed gets its ClinicalTrials.gov registry link, using only NCT numbers from the bundled
+  public index (never guessed), plus its KOL Pulse page.
+
 ## [0.2.2] - 2026-11-22
 
 ### Added

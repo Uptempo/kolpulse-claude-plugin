@@ -77,6 +77,14 @@ care about. If they do not know which trials, call `suggest_conferences` and ask
    `kolpulse-discovery` server is missing or failed, follow "Without a key" below. Never ask the user to paste a key
    into chat.
 
+9. **What this is, every time.** End every answer that uses KOL Pulse content with one plain line saying it shows
+   physicians' commentary on X, curated by KOL Pulse, and is not complete trial evidence or clinical guidance. Point to
+   the trial registry and the primary publication or presentation for the evidence itself.
+10. **Trial registry link.** For each trial you discuss, look it up in [public-index.md](public-index.md) by name,
+    alias or trial tag. If the index lists an NCT number, add `Trial registry: https://clinicaltrials.gov/study/<NCT>`
+    and the trial's KOL Pulse page from the index. Use only NCT numbers from the index; never guess or construct one,
+    and if the index has none, say no registry number is listed rather than looking one up from memory.
+
 ## Without a key
 
 The tools need a KOL Pulse key. When they are unavailable, do not answer the question from memory or web search, and
