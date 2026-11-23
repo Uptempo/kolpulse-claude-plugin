@@ -45,6 +45,11 @@ The plugin installs without a key, but the MCP server returns no data until one 
 needed and points to the free public KOL Pulse pages instead (https://kolpulse.com/trials,
 https://kolpulse.com/kol-pulse-conferences, https://kolpulse.com/kols). It never answers from memory.
 
+The plugin ships an index of every public KOL Pulse page (`skills/kolpulse-discovery/public-index.md`), so without a
+key Claude links the exact trial, conference or KOL page and can read it (page reading is limited to kolpulse.com).
+Maintainers rebuild it with `python3 scripts/build_public_index.py` (`--check` reports whether it is stale), then
+bump the version.
+
 ## Updates
 
 Claude Code does not auto-update plugins from third-party marketplaces unless you turn it on:

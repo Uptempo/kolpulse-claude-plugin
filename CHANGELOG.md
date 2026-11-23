@@ -4,6 +4,18 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.2.2] - 2026-11-22
+
+### Added
+- `skills/kolpulse-discovery/public-index.md`: an index of every public KOL Pulse page (trial profiles with aliases,
+  NCT numbers, tumor, indication and drugs; conference pages; networks; slide libraries; rankings; KOL profiles),
+  generated from the live site by `scripts/build_public_index.py`. Every listed address returned HTTP 200 at build time.
+- Without a key, Claude links the exact matching page from the index and may read kolpulse.com pages (WebFetch is
+  limited to kolpulse.com) to answer from them, labelled as the public page rather than live data.
+
+### Changed
+- The skill allows `Read` (the bundled index) and `WebFetch(domain:kolpulse.com)` in addition to the KOL Pulse tools.
+
 ## [0.2.1] - 2026-11-22
 
 ### Changed

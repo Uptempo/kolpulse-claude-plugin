@@ -10,6 +10,8 @@ allowed-tools:
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_kols
   - mcp__plugin_kolpulse_kolpulse-discovery__kol_profile
   - mcp__plugin_kolpulse_kolpulse-discovery__kol_posts
+  - Read
+  - WebFetch(domain:kolpulse.com)
 ---
 
 # KOL Pulse Discovery
@@ -82,11 +84,16 @@ do not invent quotes, statistics, rankings or page addresses. Instead:
 
 1. Say in one line that live KOL Pulse data needs a KOL Pulse key, and that they can add one with `/plugin` (KOL Pulse
    plugin options). Keys are available from KOL Pulse at https://kolpulse.com.
-2. Point them to the free public pages that fit the question. Use only these exact addresses:
+2. Find the matching free public page in [public-index.md](public-index.md), the index of every public KOL Pulse
+   page: trial profiles with aliases and NCT numbers, conference pages, networks, slide libraries, rankings and KOL
+   profiles. Match on trial name, alias, NCT number, drug or conference, and give the exact address from the index.
+   If nothing matches, use the index pages:
    - Trial questions: https://kolpulse.com/trials (search the KOL Pulse trial profiles)
    - Conference questions: https://kolpulse.com/kol-pulse-conferences (conference intelligence pages)
    - KOL or ranking questions: https://kolpulse.com/kols (KOL rankings and profiles)
-3. Do not build a trial, conference or KOL page address yourself. Page slugs vary, and a guessed link may not exist.
-   Link the index page and say the specific page can be found there.
-4. Do not summarise what those pages say unless you have actually read the page in this conversation. If you did,
-   quote it verbatim and link it, and say it is the public page, not a live tool result.
+3. Never build a page address yourself, and never link a kolpulse.com address that is not in the index or the list
+   above. Page slugs vary, and a guessed link may not exist.
+4. You may read a listed kolpulse.com page (WebFetch is allowed for kolpulse.com only) and answer from it. Quote it
+   verbatim, link it, and say it is the public KOL Pulse page, not a live tool result, and may lag behind live data.
+   Do not summarise trial results beyond what the page itself states, and keep FDA-approved and investigational
+   status exactly as the page words it.
