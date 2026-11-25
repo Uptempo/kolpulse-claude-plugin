@@ -2,10 +2,7 @@
   "mcpServers": {
     "kolpulse-discovery": {
       "type": "http",
-      "url": "https://rujebmedz7.execute-api.us-east-1.amazonaws.com/prod/mcp",
-      "headers": {
-        "x-api-key": "${user_config.discovery_key}"
-      }
+      "url": "https://mcp.kolpulse.com/mcp"
     }
   }
 }

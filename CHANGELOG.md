@@ -4,6 +4,23 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.3.0] - 2026-11-24
+
+### Changed
+- Sign in instead of a key: the MCP server is now `https://mcp.kolpulse.com/mcp` (OAuth through auth.kolpulse.com;
+  Google or email sign-in at login.kolpulse.com). The `discovery_key` option is removed. After updating, run `/mcp`,
+  choose **kolpulse-discovery** and **Authenticate**.
+- Skill: call the server's `kolpulse_guide` playbook first and follow its rules, which take precedence: numbers only
+  from FDA data or the trial page's regulatory status, verbatim quotes including links, older posts labelled with their
+  conference, sourced statements. The skill keeps only plugin rules (one conference at a time, Open Payments states,
+  coverage, registry links from the index, "commentary, not evidence" line).
+- `no_cms_record` is worded "no CMS record found" and never implies $0 or a non-US physician.
+- "Without a key" fallback is now "Not signed in"; README documents tiers and the no-sign-in server
+  (`https://mcp.kolpulse.com/public/mcp`).
+
+### Removed
+- Rule against summarizing results or approval status: trial tools now return the KOL Pulse page's regulatory status.
+
 ## [0.2.4] - 2026-11-23
 
 ### Added

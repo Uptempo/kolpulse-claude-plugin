@@ -1,7 +1,7 @@
 """KOL Pulse Claude plugin tests.
 
-Offline by default. Set KOLPULSE_LIVE=1 and KOLPULSE_DISCOVERY_KEY (environment only, never a file) to also call
-the live Discovery server. The key is never printed.
+Offline by default. Set KOLPULSE_LIVE=1 to also check the live servers: the signed-in server's sign-in challenge and
+metadata, and the no-sign-in server's tools (no credentials needed).
 
 Run: python3 -m unittest discover -s tests -v   (or ./tests/run_tests.sh)
 """
@@ -25,7 +25,9 @@ MCP = json.loads((ROOT / ".mcp.json").read_text())
 FIXTURE = json.loads((ROOT / "tests/fixture_tools_list.json").read_text())
 SKILL_TEXT = (ROOT / "skills/kolpulse-discovery/SKILL.md").read_text()
 SERVER = "kolpulse-discovery"
-URL = "https://rujebmedz7.execute-api.us-east-1.amazonaws.com/prod/mcp"
+URL = "https://mcp.kolpulse.com/mcp"
+PUBLIC_URL = "https://mcp.kolpulse.com/public/mcp"
+PUBLIC_TOOLS = ["kolpulse_guide", "suggest_conferences", "set_corpus", "oe_check"]
 TOOL_PREFIX = f"mcp__plugin_{PLUGIN['name']}_{SERVER}__"
 
 
@@ -45,10 +47,12 @@ def frontmatter(text: str) -> tuple[dict, str]:
     return meta, m.group(2)
 
 
-def rpc(url: str, key: str, method: str, params: dict | None = None, rid: int = 1) -> dict:
+def rpc(url: str, token: str | None, method: str, params: dict | None = None, rid: int = 1) -> dict:
     body = json.dumps({"jsonrpc": "2.0", "id": rid, "method": method, "params": params or {}}).encode()
-    req = urllib.request.Request(url, data=body, method="POST", headers={
-        "content-type": "application/json", "accept": "application/json, text/event-stream", "x-api-key": key})
+    headers = {"content-type": "application/json", "accept": "application/json, text/event-stream"}
+    if token:
+        headers["authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=body, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
@@ -65,14 +69,10 @@ class Manifest(unittest.TestCase):
         for k in PLUGIN["keywords"]:
             self.assertIn("kol", k.lower(), k)
 
-    def test_key_is_sensitive_user_config(self):
-        opt = PLUGIN["userConfig"]["discovery_key"]
-        self.assertEqual(opt["type"], "string")
-        self.assertIs(opt["sensitive"], True)
-        self.assertIs(opt["required"], True)
-        for f in ("title", "description"):
-            self.assertTrue(opt[f])
-        self.assertNotIn("default", opt)
+    def test_no_key_option(self):
+        # 0.3.0: sign-in (OAuth) replaced the Discovery key; the plugin must not ask for or hold any credential.
+        self.assertNotIn("userConfig", PLUGIN)
+        self.assertIn("Sign in", PLUGIN["description"])
 
     def test_marketplace_points_at_this_plugin(self):
         self.assertEqual(MARKET["owner"]["name"], "Uptempo")
@@ -131,9 +131,11 @@ class McpConfig(unittest.TestCase):
         self.assertEqual(s["url"], URL)
         self.assertNotIn("command", s)  # no local code runs
 
-    def test_key_only_via_user_config(self):
-        self.assertEqual(MCP["mcpServers"][SERVER]["headers"], {"x-api-key": "${user_config.discovery_key}"})
-        self.assertNotIn("Authorization", json.dumps(MCP))
+    def test_no_credentials_in_config(self):
+        # Claude Code runs the OAuth sign-in itself; the config carries no headers, keys or user_config references.
+        self.assertNotIn("headers", MCP["mcpServers"][SERVER])
+        for bad in ("user_config", "x-api-key", "Authorization", "rujebmedz7"):
+            self.assertNotIn(bad, json.dumps(MCP))
 
 
 class Skill(unittest.TestCase):
@@ -153,11 +155,12 @@ class Skill(unittest.TestCase):
 
     def test_guardrails_present(self):
         _, body = frontmatter(SKILL_TEXT)
-        for phrase in ("One conference at a time", "verbatim and in full", "never shorten a quote",
-                       "This is **not** $0", "temporarily unavailable", "discovery only",
-                       "No summaries of results", "Never ask the user to paste a key",
-                       "never present as physician opinion", "curated posts only",
-                       "## Without a key", "Never build a page address yourself"):
+        for phrase in ("call `kolpulse_guide` once per conversation", "the playbook wins",
+                       "One conference at a time", "it is **not** $0", "no CMS record found",
+                       "temporarily unavailable", "never present as physician opinion", "curated posts only",
+                       "only NCT numbers from the index", "not complete trial evidence or clinical guidance",
+                       "## Not signed in", "Never ask the user to paste a password, key or token",
+                       "Never build a page address yourself"):
             self.assertIn(phrase, body, phrase)
 
 
@@ -220,14 +223,6 @@ class Secrets(unittest.TestCase):
                     hits.append(f"{p.relative_to(ROOT)}: {what}")
         self.assertEqual(hits, [])
 
-    def test_fixture_key_absent(self):
-        key = os.environ.get("KOLPULSE_DISCOVERY_KEY")
-        if not key:
-            self.skipTest("no key in environment")
-        for p in ROOT.rglob("*"):
-            if p.is_file() and ".git" not in p.parts:
-                self.assertNotIn(key, p.read_text(errors="ignore"), str(p.relative_to(ROOT)))
-
 
 @unittest.skipUnless(shutil.which("claude"), "claude CLI not installed")
 class ClaudeValidate(unittest.TestCase):
@@ -237,19 +232,22 @@ class ClaudeValidate(unittest.TestCase):
 
 
 class _Fake(BaseHTTPRequestHandler):
-    """Stands in for Discovery: requires x-api-key, serves the recorded tools/list."""
-    KEY = "test-key-not-real"
+    """Stands in for the signed-in server: no bearer token -> 401 with the OAuth challenge; else the recorded tools."""
+    TOKEN = "test-token-not-real"
 
     def log_message(self, *a):
         pass
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
-        if self.headers.get("x-api-key") != self.KEY:
-            self.send_response(403); self.end_headers(); self.wfile.write(b'{"error":"discovery_key_required"}'); return
+        if self.headers.get("authorization") != f"Bearer {self.TOKEN}":
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Bearer resource_metadata="https://mcp.kolpulse.com/.well-known/'
+                                                 'oauth-protected-resource", scope="kolpulse.read"')
+            self.end_headers(); self.wfile.write(b'{"error":"invalid_token"}'); return
         m = body["method"]
         res = {"protocolVersion": "2025-11-25", "capabilities": {"tools": {"listChanged": False}},
-               "serverInfo": {"name": "kolpulse-discovery", "version": "0.2.0"}} if m == "initialize" else FIXTURE
+               "serverInfo": {"name": "kolpulse-discovery", "version": "0.3.1"}} if m == "initialize" else FIXTURE
         out = json.dumps({"jsonrpc": "2.0", "id": body["id"], "result": res}).encode()
         self.send_response(200); self.send_header("content-type", "application/json"); self.end_headers()
         self.wfile.write(out)
@@ -266,15 +264,20 @@ class McpContractMock(unittest.TestCase):
     def tearDownClass(cls):
         cls.srv.shutdown()
 
-    def test_wrong_key_refused(self):
+    def test_unauthenticated_gets_signin_challenge(self):
         with self.assertRaises(urllib.error.HTTPError) as e:
-            rpc(self.url, "wrong", "tools/list")
-        self.assertEqual(e.exception.code, 403)
+            rpc(self.url, None, "tools/list")
+        self.assertEqual(e.exception.code, 401)
+        self.assertIn("resource_metadata=", e.exception.headers["WWW-Authenticate"])
 
     def test_tools_schema(self):
-        tools = {t["name"]: t for t in rpc(self.url, _Fake.KEY, "tools/list")["result"]["tools"]}
-        self.assertEqual(set(tools), {"suggest_conferences", "set_corpus", "oe_check", "digest_delta",
-                                      "trial_posts", "trial_kols", "kol_profile", "kol_posts"})
+        tools = {t["name"]: t for t in rpc(self.url, _Fake.TOKEN, "tools/list")["result"]["tools"]}
+        self.assertEqual(set(tools), {"kolpulse_guide", "suggest_conferences", "set_corpus", "oe_check",
+                                      "digest_delta", "trial_posts", "trial_kols", "kol_profile", "kol_posts"})
+        self.assertEqual(FIXTURE["tools"][0]["name"], "kolpulse_guide")     # listed first
+        self.assertEqual(tools["kolpulse_guide"]["inputSchema"]["required"], ["skill"])
+        self.assertEqual(set(tools["kolpulse_guide"]["inputSchema"]["properties"]["skill"]["enum"]),
+                         {"trial-briefing", "conference-catchup", "trial-kol-map", "kol-brief"})
         for n in ("trial_posts", "trial_kols"):
             self.assertEqual(tools[n]["inputSchema"]["required"], ["trial"])
         for n in ("kol_profile", "kol_posts"):
@@ -285,56 +288,52 @@ class McpContractMock(unittest.TestCase):
             self.assertNotIn("organizationId", t["inputSchema"].get("properties", {}))
 
 
-@unittest.skipUnless(os.environ.get("KOLPULSE_LIVE") == "1" and os.environ.get("KOLPULSE_DISCOVERY_KEY"),
-                     "live tests need KOLPULSE_LIVE=1 and KOLPULSE_DISCOVERY_KEY")
+@unittest.skipUnless(os.environ.get("KOLPULSE_LIVE") == "1", "set KOLPULSE_LIVE=1 for live checks")
 class Live(unittest.TestCase):
-    key = os.environ.get("KOLPULSE_DISCOVERY_KEY", "")
+    """No credentials: the signed-in server must challenge, and the no-sign-in server must serve the public tools."""
 
     def call(self, name, args):
-        r = rpc(URL, self.key, "tools/call", {"name": name, "arguments": args})
+        r = rpc(PUBLIC_URL, None, "tools/call", {"name": name, "arguments": args})
         self.assertNotIn("error", r, r.get("error"))
-        return r["result"]["structuredContent"]
+        return r["result"]
 
-    def test_live_tools_match_fixture(self):
-        live = rpc(URL, self.key, "tools/list")["result"]["tools"]
-        self.assertEqual(live, FIXTURE["tools"], "server tools changed: refresh fixture + skill allowed-tools")
-
-    def test_live_bad_key_refused(self):
+    def test_live_signin_challenge(self):
         with self.assertRaises(urllib.error.HTTPError) as e:
-            rpc(URL, "not-a-real-key-000000", "tools/list")
-        self.assertEqual(e.exception.code, 403)
+            rpc(URL, None, "tools/list")
+        self.assertEqual(e.exception.code, 401)
+        self.assertIn("resource_metadata=", e.exception.headers["WWW-Authenticate"])
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            rpc(URL, "not-a-real-token", "tools/list")
+        self.assertEqual(e.exception.code, 401)
 
-    def test_live_oe_check_shape(self):
-        pack = self.call("oe_check", {"trial": "OptiTROP-Lung06", "corpus": "esmo26"})
+    def test_live_protected_resource_metadata(self):
+        with urllib.request.urlopen("https://mcp.kolpulse.com/.well-known/oauth-protected-resource", timeout=30) as r:
+            prm = json.loads(r.read())
+        self.assertEqual(prm["resource"], URL)
+        self.assertEqual(prm["authorization_servers"], ["https://auth.kolpulse.com"])
+
+    def test_live_public_tools_match_fixture(self):
+        live = rpc(PUBLIC_URL, None, "tools/list")["result"]["tools"]
+        self.assertEqual([t["name"] for t in live], PUBLIC_TOOLS)
+        fixture = {t["name"]: t for t in FIXTURE["tools"]}
+        for t in live[1:]:   # data tools: same schema as the signed-in server (the guide's enum differs by tier)
+            self.assertEqual(t, fixture[t["name"]], "server tools changed: refresh the fixture")
+
+    def test_live_guide(self):
+        text = self.call("kolpulse_guide", {"skill": "trial-briefing"})["content"][0]["text"]
+        self.assertIn("# Trial briefing", text)
+        self.assertIn("KOL Pulse answer rules", text)
+
+    def test_live_oe_check_with_page_status(self):
+        res = self.call("oe_check", {"trial": "EVERA", "corpus": "esmo26"})
+        pack = json.loads(res["content"][0]["text"])
         self.assertTrue(pack["quotes"])
         for q in pack["quotes"]:
             self.assertRegex(q["sourceTweet"], r"^https://x\.com/")
-            self.assertTrue(q["text"].strip())
             self.assertIn(q.get("opStatus"), {"ok", "none_reported_2025", "no_cms_record", "unavailable"})
         self.assertIn("coverage", pack)
-
-    def test_live_trial_kols_and_posts(self):
-        k = self.call("trial_kols", {"trial": "KEYNOTE-905"})
-        self.assertTrue(k["kols"])
-        self.assertIn("coverage", k)
-        for row in k["kols"]:
-            self.assertIn(row["opStatus"], {"ok", "none_reported_2025", "no_cms_record", "unavailable"})
-        p = self.call("trial_posts", {"trial": "OptiTROP-Lung06", "corpus": "esmo26", "limit": 3})
-        self.assertEqual(len(p["posts"]), 3)
-        for post in p["posts"]:
-            self.assertRegex(post["sourceTweet"], r"^https://x\.com/")
-            self.assertIn("esmo26", post["tags"])
-
-    def test_live_kol_profile_and_posts(self):
-        prof = self.call("kol_profile", {"handle": "StephenVLiu"})
-        self.assertTrue(prof["inRegistry"])
-        self.assertGreater(prof["curatedPosts"], 0)
-        self.assertNotIn("email", json.dumps(prof))
-        posts = self.call("kol_posts", {"handle": "StephenVLiu", "tag": "esmo26", "limit": 2})
-        self.assertTrue(all("esmo26" in x["tags"] for x in posts["posts"]))
-
-    def test_live_digest_unavailable(self):
-        self.assertEqual(self.call("digest_delta", {"corpus": "esmo26"}).get("status"), "unavailable")
+        notes = [c["text"] for c in res["content"][1:]]
+        self.assertTrue(any("kol-pulse-trial-profile-evera" in n and "Regulatory status" in n for n in notes))
 
 
 if __name__ == "__main__":

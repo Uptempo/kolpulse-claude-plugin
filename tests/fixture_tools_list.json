@@ -1,6 +1,29 @@
 {
   "tools": [
     {
+      "name": "kolpulse_guide",
+      "description": "Load a KOL Pulse playbook before answering: how to use the KOL Pulse tools for this kind of question, plus the answer rules (verbatim quotes, data cuts, regulatory status, Open Payments). Call it FIRST, before any other KOL Pulse tool, once per conversation; for a brief that covers both a trial and KOL sentiment, load trial-kol-map where available. trial-briefing: Brief someone on a clinical trial from KOL Pulse's curated oncology-conference posts: results as physicians reported them, praise and criticism, and regulatory status with the KOL Pulse trial page. Use for questions like 'what are KOLs saying about EVERA', 'tell me about KEYNOTE-905', 'criticisms of DESTINY-Breast09' or 'is this trial FDA approved'. conference-catchup: Catch someone up on what physicians discussed at an oncology conference, usually in one disease area, from KOL Pulse's curated posts: one short section per trial with status, page link and physicians' views. Use for 'what happened in lung at ESMO 2026', 'top myeloma data from IMS' or tumor-board preparation. trial-kol-map: Map which physicians are driving the discussion of a clinical trial on KOL Pulse and what they think: ranked voices, who they are, their sentiment in their own words (verbatim, linked) and their Open Payments state. Use for KOL sentiment briefs, KOL mapping, speaker or advisory planning, or 'who should I follow on this trial'. kol-brief: Prepare a short brief on one oncology KOL from KOL Pulse before a meeting, panel, interview or outreach: focus areas, positions on key trials with verbatim quotes, recent posts and Open Payments state. Use when the user names a physician or X handle and wants to know what they focus on or think.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "trial-briefing",
+              "conference-catchup",
+              "trial-kol-map",
+              "kol-brief"
+            ],
+            "description": "Which playbook to load"
+          }
+        },
+        "required": [
+          "skill"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "suggest_conferences",
       "description": "Suggest conference corpus tags by disease and recency.",
       "inputSchema": {
