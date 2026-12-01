@@ -4,6 +4,31 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.4.0] - 2026-12-01
+
+### Added
+- Eight task skills for KOLs, pharma competitive intelligence and MSLs. Each reads the shared rules, loads a
+  server playbook first, and uses only the server's tools (plus the named public sites):
+  - `kolpulse-oe-check`: check a pasted OpenEvidence or other answer against newer KOL Pulse data and status.
+  - `kolpulse-trial-sentiment`: one trial's physician sentiment on a user-defined rubric (create, save, duplicate,
+    edit, switch, re-run), with charts. Stored sentiment labels are never used.
+  - `kolpulse-class-sentiment`: the same rubric across every trial in a drug class, one conference per chart;
+    sentiment only, never cross-trial efficacy.
+  - `kolpulse-conference-digest`: a whole conference by tumor type, with themes backed by two or more physicians.
+  - `kolpulse-fda-approvals`: recent FDA oncology approvals in the FDA notice's own words, with KOL reaction
+    (reads fda.gov).
+  - `kolpulse-landscape`: drug class x tumor map with phase and sponsor from ClinicalTrials.gov, status with dates,
+    and reception (reads clinicaltrials.gov).
+  - `kolpulse-msl-prep`: a non-promotional pre-call brief on one physician.
+  - `kolpulse-data-post`: drafts of a physician's own data post, thread or poll; figures only from the physician's
+    confirmed slide or FDA / status-block data; never posts.
+- Shared references in `skills/kolpulse-discovery/`: `skill-rules.md`, `sentiment-rubrics.md` (default rubric,
+  rubric format, chart spec; posts stored cut off are marked "(post continues on X)", never shown as complete)
+  and `drug-classes.md` (built offline by `scripts/build_drug_classes.py` from the index).
+
+### Changed
+- `kolpulse-discovery` lists the task skills and hands matching requests to them.
+
 ## [0.3.0] - 2026-11-24
 
 ### Changed

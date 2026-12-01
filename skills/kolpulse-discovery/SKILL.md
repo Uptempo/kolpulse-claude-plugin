@@ -34,6 +34,22 @@ verbatim quotes with their links, older posts labelled with their conference, Op
 the playbook and its rules; where this skill and the playbook differ, the playbook wins.** The guide lists only the
 playbooks your account's tier has; the trial KOL map and KOL brief need a full account.
 
+## Other KOL Pulse skills
+
+Hand the request to the matching skill when it fits better than a playbook:
+
+- `kolpulse-oe-check`: check a pasted OpenEvidence (or other) answer against newer KOL Pulse data.
+- `kolpulse-trial-sentiment`: one trial's physician sentiment on a user-defined rubric, with charts.
+- `kolpulse-class-sentiment`: the same across every trial in a drug class (for example ALK+ TKIs).
+- `kolpulse-conference-digest`: a whole conference, all or chosen tumor types.
+- `kolpulse-fda-approvals`: recent FDA oncology approvals by tumor type or class, with physicians' reaction.
+- `kolpulse-landscape`: pipeline map by drug class and tumor type, with status and reception.
+- `kolpulse-msl-prep`: a non-promotional pre-call brief on one physician.
+- `kolpulse-data-post`: draft a physician's own data post, thread or poll (drafts only).
+
+Shared references: [skill-rules.md](skill-rules.md), [drug-classes.md](drug-classes.md),
+[sentiment-rubrics.md](sentiment-rubrics.md).
+
 ## Which tools you have
 
 Tools depend on the account tier. Free accounts have `suggest_conferences`, `set_corpus`, `oe_check` and

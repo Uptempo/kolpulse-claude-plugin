@@ -19,6 +19,7 @@ regulatory status and KOL Pulse page, Open Payments context, and an explicit sta
 | `kol_posts` | One KOL's curated posts, verbatim, optionally for one trial or conference tag. Paginated. Full accounts. |
 | `digest_delta` | **Temporarily unavailable.** Returns `status: "unavailable"` and reads nothing. Use `oe_check` instead. |
 | Skill `kolpulse-discovery` | Tells Claude to load the KOL Pulse playbook first, plus plugin rules: one conference at a time, Open Payments states shown as returned (a missing record is never "$0"), coverage, registry links from the bundled index, and a "commentary, not evidence" line. |
+| Task skills (0.4.0) | `kolpulse-oe-check`, `kolpulse-trial-sentiment`, `kolpulse-class-sentiment`, `kolpulse-conference-digest`, `kolpulse-fda-approvals`, `kolpulse-landscape`, `kolpulse-msl-prep`, `kolpulse-data-post`. Shared rules, drug classes and the sentiment rubric format live in `skills/kolpulse-discovery/`. |
 
 ## Requirements
 
