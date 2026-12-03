@@ -4,6 +4,30 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- Five skills that turn KOL Pulse results into congress and KOL deliverables for medical affairs, competitive
+  intelligence and the agencies that serve them. Each reads the shared rules, loads a server playbook first and
+  uses only the server's tools:
+  - `kolpulse-congress-debrief`: a reaction report on 1-10 named trials at one meeting: summary table, physicians'
+    posts quoted whole with links, Open Payments context and a gaps section.
+  - `kolpulse-competitor-brief`: your trial and competitors' trials at one meeting, side by side by reception
+    (praise, questions, physicians who compared them); never a verdict or efficacy comparison.
+  - `kolpulse-share-of-voice`: trials, physicians and institutions ranked by curated posts at one meeting for a
+    named, class or featured trial set, always with a method note; not an influence or sentiment score.
+  - `kolpulse-dol-map`: a shortlist of the physicians leading the conversation in a tumor type, drug class or trial
+    set, with focus groups and one quoted post each (full account).
+  - `kolpulse-kol-compare`: two to four KOLs side by side: focus, coverage, shared trials in their own words, Open
+    Payments (full account).
+  - `kolpulse-congress-alert`: a short "what's new since" alert for one conference from `digest_delta`, for a
+    morning check during a meeting or a scheduled run (full account).
+
+### Changed
+- `digest_delta` works again (server rebuilt 2026-12-03): one conference, a window of at most 7 days, trials ranked
+  by new physician voices, posts quoted whole, coverage stated, paged by trial. Full accounts. The discovery and
+  conference-digest skills use it for "what changed since" questions.
+
 ## [0.4.0] - 2026-12-01
 
 ### Added

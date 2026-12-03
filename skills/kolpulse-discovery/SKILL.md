@@ -46,6 +46,12 @@ Hand the request to the matching skill when it fits better than a playbook:
 - `kolpulse-landscape`: pipeline map by drug class and tumor type, with status and reception.
 - `kolpulse-msl-prep`: a non-promotional pre-call brief on one physician.
 - `kolpulse-data-post`: draft a physician's own data post, thread or poll (drafts only).
+- `kolpulse-congress-debrief`: a post-congress reaction report on several named trials at one meeting.
+- `kolpulse-competitor-brief`: your trial vs competitors' trials at one meeting, side by side, no verdict.
+- `kolpulse-share-of-voice`: trials, physicians and institutions ranked by curated posts at one meeting.
+- `kolpulse-dol-map`: a shortlist of the physicians leading the conversation in an area (full account).
+- `kolpulse-kol-compare`: two to four KOLs side by side (full account).
+- `kolpulse-congress-alert`: a short daily or on-demand "what's new since" alert for one conference (full account).
 
 Shared references: [skill-rules.md](skill-rules.md), [drug-classes.md](drug-classes.md),
 [sentiment-rubrics.md](sentiment-rubrics.md).
@@ -53,11 +59,14 @@ Shared references: [skill-rules.md](skill-rules.md), [drug-classes.md](drug-clas
 ## Which tools you have
 
 Tools depend on the account tier. Free accounts have `suggest_conferences`, `set_corpus`, `oe_check` and
-`trial_posts`; full accounts add `trial_kols`, `kol_profile` and `kol_posts`. If the user asks for something whose tool
+`trial_posts`; full accounts add `trial_kols`, `kol_profile`, `kol_posts` and `digest_delta`. If the user asks for something whose tool
 is missing, say that it needs a full KOL Pulse account; don't approximate it with other tools.
 
-`digest_delta` is **temporarily unavailable**: it always returns `status: "unavailable"` and reads nothing. Never
-present that as "nothing new"; offer `oe_check` for the trials the user cares about instead.
+`digest_delta` (full accounts) answers "what's new at a conference since X": one conference, a window of at most
+7 days (`since`, optional `until`), trials ranked by new physician voices, each with up to three posts quoted whole,
+paged with `cursor`. Show its coverage block; an empty `items` list means no curated posts in that window, which
+is not the same as nothing happening at the meeting. If it errors, say so and offer `oe_check` for the trials the
+user cares about.
 
 ## Which trials were at a conference
 

@@ -78,7 +78,7 @@
     },
     {
       "name": "digest_delta",
-      "description": "TEMPORARILY UNAVAILABLE: always returns status 'unavailable' and reads nothing. Use oe_check(trial, corpus) instead.",
+      "description": "What's new at one conference in a time window (at most 7 days): trials ranked by new physician voices, each with up to 3 physicians' posts quoted whole with sourceTweet, Open Payments chips, slide podium, and a coverage block. Paginated by trial with cursor. An empty items list means no curated posts in the window; call oe_check(trialTag, corpus) for a trial's full pack.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -88,10 +88,28 @@
           },
           "since": {
             "type": "string",
-            "description": "ISO-8601 timestamp (ignored while unavailable)"
+            "description": "ISO-8601 start of the window, e.g. 2026-12-09T00:00:00Z"
+          },
+          "until": {
+            "type": "string",
+            "description": "Optional ISO-8601 end of the window (default now); at most 7 days after since"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15,
+            "description": "Trials per page (default 8, max 15)"
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "nextCursor from the previous page (default 0)"
           }
         },
-        "required": [],
+        "required": [
+          "corpus",
+          "since"
+        ],
         "additionalProperties": false
       }
     },

@@ -157,7 +157,7 @@ class Skill(unittest.TestCase):
         _, body = frontmatter(SKILL_TEXT)
         for phrase in ("call `kolpulse_guide` once per conversation", "the playbook wins",
                        "One conference at a time", "it is **not** $0", "no CMS record found",
-                       "temporarily unavailable", "never present as physician opinion", "curated posts only",
+                       "is not the same as nothing happening", "never present as physician opinion", "curated posts only",
                        "only NCT numbers from the index", "not complete trial evidence or clinical guidance",
                        "## Not signed in", "Never ask the user to paste a password, key or token",
                        "Never build a page address yourself"):
@@ -262,6 +262,12 @@ NEW_SKILLS = {
     "kolpulse-landscape": {"WebFetch(domain:clinicaltrials.gov)"},
     "kolpulse-msl-prep": set(),
     "kolpulse-data-post": set(),
+    "kolpulse-congress-debrief": set(),
+    "kolpulse-competitor-brief": set(),
+    "kolpulse-share-of-voice": set(),
+    "kolpulse-dol-map": set(),
+    "kolpulse-kol-compare": set(),
+    "kolpulse-congress-alert": set(),
 }
 
 
@@ -287,7 +293,6 @@ class TaskSkills(unittest.TestCase):
             allowed = set(meta["allowed-tools"])
             self.assertIn(TOOL_PREFIX + "kolpulse_guide", allowed, name)
             self.assertEqual(allowed - served, {"Read"} | extra, name)
-            self.assertNotIn(TOOL_PREFIX + "digest_delta", allowed, name)   # temporarily unavailable
 
     def test_guardrails(self):
         for name in NEW_SKILLS:
@@ -306,6 +311,12 @@ class TaskSkills(unittest.TestCase):
             self.assertIn("sentiment-rubrics.md", self.skill(name)[1], name)
         self.assertIn("Never take figures from other physicians' posts", self.skill("kolpulse-data-post")[1])
         self.assertIn("never rank the drugs", self.skill("kolpulse-class-sentiment")[1])
+        # 0.5.0: rankings carry a method note and never become scores or verdicts
+        self.assertIn("Not an influence, impact or sentiment score", self.skill("kolpulse-share-of-voice")[1])
+        self.assertIn("Not an influence score", self.skill("kolpulse-dol-map")[1])
+        self.assertIn("never say one trial beat another", self.skill("kolpulse-congress-debrief")[1])
+        self.assertIn("Never write \"won\", \"beat\"", self.skill("kolpulse-competitor-brief")[1])
+        self.assertIn("No scores, no ranking of the people", self.skill("kolpulse-kol-compare")[1])
 
     def test_drug_classes_link_only_indexed_pages(self):
         idx = set(re.findall(r"https://kolpulse\.com/[a-z0-9-]+", (ROOT / "skills/kolpulse-discovery/public-index.md").read_text()))

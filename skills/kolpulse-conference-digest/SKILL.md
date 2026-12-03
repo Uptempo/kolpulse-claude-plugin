@@ -8,6 +8,7 @@ allowed-tools:
   - mcp__plugin_kolpulse_kolpulse-discovery__oe_check
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_kols
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_posts
+  - mcp__plugin_kolpulse_kolpulse-discovery__digest_delta
   - Read
 ---
 
@@ -33,8 +34,9 @@ Read [skill-rules.md](../kolpulse-discovery/skill-rules.md) first. Load the `con
    sequencing, crossover criticism, MRD-guided therapy). Back each theme with at least two quoted posts from
    different physicians; a theme with one source is not a theme.
 
-`digest_delta` is temporarily unavailable. For "what changed since yesterday", say so, and instead show the newest
-posts (`trial_posts`, newest first, corpus filter) with their dates.
+For "what changed since yesterday" or a day recap, call `digest_delta` (corpus, since, optional until; at most 7
+days) on a full account and page with `cursor`; it ranks trials by new physician voices and states coverage. On a
+free account, show the newest posts instead (`trial_posts`, newest first, corpus filter) with their dates.
 
 ## Output
 - Opening: conference, dates as the index lists them, trials covered of trials featured, posts examined.
