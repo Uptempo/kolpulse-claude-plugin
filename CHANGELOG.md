@@ -4,7 +4,7 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
-## [0.6.0] - unreleased
+## [0.6.0] - 2026-12-07
 
 ### Added
 - `kolpulse-segment-update`: what's new in one disease segment (a tumor plus a biomarker or setting, such as
