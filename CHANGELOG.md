@@ -4,6 +4,20 @@ Installed copies of this plugin update only when the `version` in `.claude-plugi
 bumps it, adds an entry here, and gets a matching git tag (`v<version>`). The test suite fails if plugin files change
 without a bump.
 
+## [0.6.0] - unreleased
+
+### Added
+- `kolpulse-segment-update`: what's new in one disease segment (a tumor plus a biomarker or setting, such as
+  EGFR-mutant NSCLC, HER2-low breast cancer or muscle-invasive bladder cancer) from the new `list_segments` and
+  `segment_overview` tools and the server's `segment-update` playbook: landscape talks and the segment's trials,
+  grouped by meeting, every post labelled with its meeting so older figures never read as new (full account).
+
+### Changed
+- The discovery router lists the `segment-update` playbook and the two segment tools, and sends segment and
+  landscape questions to them. `kolpulse-landscape` uses them when the request is a disease segment rather than a
+  drug class.
+- Test fixtures re-recorded from the live server: 11 signed-in tools and 5 playbooks.
+
 ## [0.5.0] - 2026-12-03
 
 ### Added

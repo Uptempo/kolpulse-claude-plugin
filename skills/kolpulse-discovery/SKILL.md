@@ -11,6 +11,8 @@ allowed-tools:
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_kols
   - mcp__plugin_kolpulse_kolpulse-discovery__kol_profile
   - mcp__plugin_kolpulse_kolpulse-discovery__kol_posts
+  - mcp__plugin_kolpulse_kolpulse-discovery__list_segments
+  - mcp__plugin_kolpulse_kolpulse-discovery__segment_overview
   - Read
   - WebFetch(domain:kolpulse.com)
 ---
@@ -28,6 +30,8 @@ Before any other KOL Pulse tool, call `kolpulse_guide` once per conversation wit
 - `conference-catchup`: what physicians discussed at a meeting, usually in one disease area.
 - `trial-kol-map`: who drives the discussion of a trial and what they think (KOL sentiment briefs).
 - `kol-brief`: a brief on one physician.
+- `segment-update`: what's new in one disease segment (a tumor plus a biomarker or setting, such as EGFR-mutant
+  NSCLC, HER2-low breast cancer or muscle-invasive bladder cancer), across trials and meetings.
 
 The guide returns the steps and the answer rules (numbers only from FDA data or the regulatory status block, whole
 verbatim quotes with their links, older posts labelled with their conference, Open Payments wording, sourcing). **Follow
@@ -51,6 +55,7 @@ Hand the request to the matching skill when it fits better than a playbook:
 - `kolpulse-share-of-voice`: trials, physicians and institutions ranked by curated posts at one meeting.
 - `kolpulse-dol-map`: a shortlist of the physicians leading the conversation in an area (full account).
 - `kolpulse-kol-compare`: two to four KOLs side by side (full account).
+- `kolpulse-segment-update`: what's new in one disease segment, from landscape talks and the segment's trials (full account).
 - `kolpulse-congress-alert`: a short daily or on-demand "what's new since" alert for one conference (full account).
 
 Shared references: [skill-rules.md](skill-rules.md), [drug-classes.md](drug-classes.md),
@@ -59,7 +64,7 @@ Shared references: [skill-rules.md](skill-rules.md), [drug-classes.md](drug-clas
 ## Which tools you have
 
 Tools depend on the account tier. Free accounts have `suggest_conferences`, `set_corpus`, `oe_check` and
-`trial_posts`; full accounts add `trial_kols`, `kol_profile`, `kol_posts` and `digest_delta`. If the user asks for something whose tool
+`trial_posts`; full accounts add `trial_kols`, `kol_profile`, `kol_posts`, `digest_delta`, `list_segments` and `segment_overview`. If the user asks for something whose tool
 is missing, say that it needs a full KOL Pulse account; don't approximate it with other tools.
 
 `digest_delta` (full accounts) answers "what's new at a conference since X": one conference, a window of at most

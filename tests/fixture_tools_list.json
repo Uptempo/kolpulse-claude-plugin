@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "kolpulse_guide",
-      "description": "Load a KOL Pulse playbook before answering: how to use the KOL Pulse tools for this kind of question, plus the answer rules (verbatim quotes, data cuts, regulatory status, Open Payments). Call it FIRST, before any other KOL Pulse tool, once per conversation; for a brief that covers both a trial and KOL sentiment, load trial-kol-map where available. trial-briefing: Brief someone on a clinical trial from KOL Pulse's curated oncology-conference posts: results as physicians reported them, praise and criticism, and regulatory status with the KOL Pulse trial page. Use for questions like 'what are KOLs saying about EVERA', 'tell me about KEYNOTE-905', 'criticisms of DESTINY-Breast09' or 'is this trial FDA approved'. conference-catchup: Catch someone up on what physicians discussed at an oncology conference, usually in one disease area, from KOL Pulse's curated posts: one short section per trial with status, page link and physicians' views. Use for 'what happened in lung at ESMO 2026', 'top myeloma data from IMS' or tumor-board preparation. trial-kol-map: Map which physicians are driving the discussion of a clinical trial on KOL Pulse and what they think: ranked voices, who they are, their sentiment in their own words (verbatim, linked) and their Open Payments state. Use for KOL sentiment briefs, KOL mapping, speaker or advisory planning, or 'who should I follow on this trial'. kol-brief: Prepare a short brief on one oncology KOL from KOL Pulse before a meeting, panel, interview or outreach: focus areas, positions on key trials with verbatim quotes, recent posts and Open Payments state. Use when the user names a physician or X handle and wants to know what they focus on or think.",
+      "description": "Load a KOL Pulse playbook before answering: how to use the KOL Pulse tools for this kind of question, plus the answer rules (verbatim quotes, data cuts, regulatory status, Open Payments). Call it FIRST, before any other KOL Pulse tool, once per conversation; for a brief that covers both a trial and KOL sentiment, load trial-kol-map where available. trial-briefing: Brief someone on a clinical trial from KOL Pulse's curated oncology-conference posts: results as physicians reported them, praise and criticism, and regulatory status with the KOL Pulse trial page. Use for questions like 'what are KOLs saying about EVERA', 'tell me about KEYNOTE-905', 'criticisms of DESTINY-Breast09' or 'is this trial FDA approved'. conference-catchup: Catch someone up on what physicians discussed at an oncology conference, usually in one disease area, from KOL Pulse's curated posts: one short section per trial with status, page link and physicians' views. Use for 'what happened in lung at ESMO 2026', 'top myeloma data from IMS' or tumor-board preparation. trial-kol-map: Map which physicians are driving the discussion of a clinical trial on KOL Pulse and what they think: ranked voices, who they are, their sentiment in their own words (verbatim, linked) and their Open Payments state. Use for KOL sentiment briefs, KOL mapping, speaker or advisory planning, or 'who should I follow on this trial'. kol-brief: Prepare a short brief on one oncology KOL from KOL Pulse before a meeting, panel, interview or outreach: focus areas, positions on key trials with verbatim quotes, recent posts and Open Payments state. Use when the user names a physician or X handle and wants to know what they focus on or think. segment-update: Catch someone up on one disease segment (a tumor plus a biomarker or setting, such as EGFR-mutant NSCLC, muscle-invasive bladder cancer or myeloma at first relapse) from KOL Pulse: landscape talks and the trials physicians are discussing, grouped by meeting, with every figure labelled by the meeting it came from. Use for 'what's new in EGFR-mutant NSCLC' or 'catch me up on MIBC'.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -12,7 +12,8 @@
               "trial-briefing",
               "conference-catchup",
               "trial-kol-map",
-              "kol-brief"
+              "kol-brief",
+              "segment-update"
             ],
             "description": "Which playbook to load"
           }
@@ -227,6 +228,80 @@
         },
         "required": [
           "handle"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_segments",
+      "description": "The controlled KOL Pulse segment tags (one tumor + biomarker or setting, e.g. egfrnsclc = EGFR-mutant NSCLC, mibc = muscle-invasive bladder, earlyrrmm = myeloma after 1-3 prior lines) with label, tumor type, definition and the number of mapped trials; plus topic-only tags, which are not segments. Call before segment_overview to pick the tag.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tumor_type": {
+            "type": "string",
+            "enum": [
+              "lung",
+              "breast",
+              "myeloma",
+              "gu",
+              "gi"
+            ],
+            "description": "Optional: only this tumor type"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "segment_overview",
+      "description": "What physicians posted about one segment (e.g. 'what's new in EGFR-mutant NSCLC'): (a) overview posts = multi-trial landscape talks and guideline graphics tagged to the segment, and (b) trial posts = posts on any trial KOL Pulse maps to the segment, with a per-trial activity count. Grouped by meeting and trial, newest first, verbatim and untruncated, each post labelled with the meeting it was posted at (older data is not new). Optional since window, slide OCR (discovery only), and paging.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string",
+            "description": "One segment tag from list_segments, e.g. egfrnsclc"
+          },
+          "since": {
+            "type": "string",
+            "description": "Optional ISO-8601 start, e.g. 2026-10-01T00:00:00Z; only posts after it"
+          },
+          "part": {
+            "type": "string",
+            "enum": [
+              "both",
+              "overview",
+              "trials"
+            ],
+            "description": "both (default): overview posts on the first page plus trial posts; overview or trials: page through one part"
+          },
+          "voices": {
+            "type": "string",
+            "enum": [
+              "physicians",
+              "all"
+            ],
+            "description": "physicians (default): physicians and patient advocates only; all: every curated account"
+          },
+          "include_ocr": {
+            "type": "boolean",
+            "description": "Add machine-read slide text per post (discovery only, never ground truth)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Posts per page (default 10, max 25)"
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "nextCursor from the previous page (default 0)"
+          }
+        },
+        "required": [
+          "segment"
         ],
         "additionalProperties": false
       }

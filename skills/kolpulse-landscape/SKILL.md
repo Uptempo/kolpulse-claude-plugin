@@ -7,6 +7,8 @@ allowed-tools:
   - mcp__plugin_kolpulse_kolpulse-discovery__oe_check
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_posts
   - mcp__plugin_kolpulse_kolpulse-discovery__trial_kols
+  - mcp__plugin_kolpulse_kolpulse-discovery__list_segments
+  - mcp__plugin_kolpulse_kolpulse-discovery__segment_overview
   - Read
   - WebFetch(domain:clinicaltrials.gov)
 ---
@@ -22,7 +24,9 @@ Read [skill-rules.md](../kolpulse-discovery/skill-rules.md) first. Load the `tri
 1. **Scope.** Class(es) and tumor type(s). Find the classes in
    [drug-classes.md](../kolpulse-discovery/drug-classes.md) and list the trials, filtered by tumor. Show the list
    and let the user add or drop trials. Say plainly that the map covers trials with KOL Pulse pages, not the
-   whole field.
+   whole field. When the request is a disease segment rather than a drug class (for example "landscape of
+   HER2-low breast cancer"), find the segment with `list_segments` and add the trials `segment_overview` maps to
+   it; its landscape talks (overview posts) are good context for the reception column.
 2. **Registry facts.** For each trial with an NCT in [public-index.md](../kolpulse-discovery/public-index.md),
    fetch `https://clinicaltrials.gov/api/v2/studies/<NCT>?fields=protocolSection.identificationModule,protocolSection.designModule,protocolSection.sponsorCollaboratorsModule,protocolSection.statusModule`
    for phase, lead sponsor, enrollment and overall status. Use only NCTs from the index.

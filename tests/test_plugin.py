@@ -268,6 +268,7 @@ NEW_SKILLS = {
     "kolpulse-dol-map": set(),
     "kolpulse-kol-compare": set(),
     "kolpulse-congress-alert": set(),
+    "kolpulse-segment-update": set(),
 }
 
 
@@ -348,15 +349,17 @@ class McpContractMock(unittest.TestCase):
     def test_tools_schema(self):
         tools = {t["name"]: t for t in rpc(self.url, _Fake.TOKEN, "tools/list")["result"]["tools"]}
         self.assertEqual(set(tools), {"kolpulse_guide", "suggest_conferences", "set_corpus", "oe_check",
-                                      "digest_delta", "trial_posts", "trial_kols", "kol_profile", "kol_posts"})
+                                      "digest_delta", "trial_posts", "trial_kols", "kol_profile", "kol_posts",
+                                      "list_segments", "segment_overview"})
         self.assertEqual(FIXTURE["tools"][0]["name"], "kolpulse_guide")     # listed first
         self.assertEqual(tools["kolpulse_guide"]["inputSchema"]["required"], ["skill"])
         self.assertEqual(set(tools["kolpulse_guide"]["inputSchema"]["properties"]["skill"]["enum"]),
-                         {"trial-briefing", "conference-catchup", "trial-kol-map", "kol-brief"})
+                         {"trial-briefing", "conference-catchup", "trial-kol-map", "kol-brief", "segment-update"})
         for n in ("trial_posts", "trial_kols"):
             self.assertEqual(tools[n]["inputSchema"]["required"], ["trial"])
         for n in ("kol_profile", "kol_posts"):
             self.assertEqual(tools[n]["inputSchema"]["required"], ["handle"])
+        self.assertEqual(tools["segment_overview"]["inputSchema"]["required"], ["segment"])
         self.assertEqual(set(tools["oe_check"]["inputSchema"]["required"]), {"trial", "corpus"})
         for t in tools.values():
             self.assertEqual(t["inputSchema"]["type"], "object")

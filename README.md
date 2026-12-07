@@ -17,10 +17,13 @@ regulatory status and KOL Pulse page, Open Payments context, and an explicit sta
 | `trial_kols` | Which KOLs posted most about a trial, with category, institution, top post and Open Payments state. Full accounts. |
 | `kol_profile` | One KOL's category, institution, Open Payments state, and curated posts by conference and tag. Full accounts. |
 | `kol_posts` | One KOL's curated posts, verbatim, optionally for one trial or conference tag. Paginated. Full accounts. |
+| `list_segments` | The controlled disease segments (a tumor plus a biomarker or setting, such as `egfrnsclc` or `mibc`) across lung, breast, myeloma, GU and GI, with definitions and mapped-trial counts. Full accounts. |
+| `segment_overview` | What physicians posted about one segment: landscape talks and posts on the segment's trials, grouped by meeting and trial, physicians first. Paginated. Full accounts. |
 | `digest_delta` | What's new at one conference in a window of up to 7 days: trials ranked by new physician voices, posts quoted whole with links, Open Payments states and a coverage block. Paginated. Full accounts. |
 | Skill `kolpulse-discovery` | Tells Claude to load the KOL Pulse playbook first, plus plugin rules: one conference at a time, Open Payments states shown as returned (a missing record is never "$0"), coverage, registry links from the bundled index, and a "commentary, not evidence" line. |
 | Task skills (0.4.0) | `kolpulse-oe-check`, `kolpulse-trial-sentiment`, `kolpulse-class-sentiment`, `kolpulse-conference-digest`, `kolpulse-fda-approvals`, `kolpulse-landscape`, `kolpulse-msl-prep`, `kolpulse-data-post`. |
-| Congress and KOL deliverables (0.5.0) | `kolpulse-congress-debrief` (reaction report on several trials at one meeting), `kolpulse-competitor-brief` (your trial vs competitors, no verdict), `kolpulse-share-of-voice` (trials, physicians and institutions ranked by curated posts, with a method note), `kolpulse-dol-map` (physicians leading an area), `kolpulse-kol-compare` (two to four KOLs side by side), `kolpulse-congress-alert` ("what's new since" for one conference). Shared rules, drug classes and the sentiment rubric format live in `skills/kolpulse-discovery/`. |
+| Congress and KOL deliverables (0.5.0) | `kolpulse-congress-debrief` (reaction report on several trials at one meeting), `kolpulse-competitor-brief` (your trial vs competitors, no verdict), `kolpulse-share-of-voice` (trials, physicians and institutions ranked by curated posts, with a method note), `kolpulse-dol-map` (physicians leading an area), `kolpulse-kol-compare` (two to four KOLs side by side), `kolpulse-congress-alert` ("what's new since" for one conference).
+| Segment updates (0.6.0) | `kolpulse-segment-update`: what's new in one disease segment, such as EGFR-mutant NSCLC or HER2-low breast cancer, grouped by meeting with every figure labelled by the meeting it came from. Shared rules, drug classes and the sentiment rubric format live in `skills/kolpulse-discovery/`. |
 
 ## Requirements
 
@@ -44,7 +47,7 @@ in, `/mcp` shows the server as needing authentication.
 | Tier | Tools |
 | --- | --- |
 | Free (default) | `kolpulse_guide`, `suggest_conferences`, `set_corpus`, `oe_check`, `trial_posts` |
-| Full (physicians in early access, pro, testers) | All of the above plus `trial_kols`, `kol_profile`, `kol_posts`, `digest_delta` |
+| Full (physicians in early access, pro, testers) | All of the above plus `trial_kols`, `kol_profile`, `kol_posts`, `digest_delta`, `list_segments`, `segment_overview` |
 
 Each account has a daily tool-call limit that resets at 00:00 UTC.
 
